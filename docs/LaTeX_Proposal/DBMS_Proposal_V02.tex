@@ -1,0 +1,490 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{4pt}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.multipart,shapes.geometric,calc}
+\usepackage{etoolbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\sloppy
+\emergencystretch=2em
+\def\UrlBreaks{\do\/\do\.\do\-\do\_\do\:}
+
+% ---------- Settings ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{itemsep=0pt,topsep=2pt,parsep=0pt}
+\captionsetup{font=small,labelfont=bf,hypcap=false}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  language=SQL,
+  keywordstyle=\bfseries,
+  columns=flexible
+}
+\tikzset{
+  cls/.style={draw, rectangle split, rectangle split parts=2,
+              text width=4.3cm, font=\scriptsize, inner sep=3pt, align=justify},
+  dep/.style={dashed, -{Stealth[length=2mm]}},
+  assoc/.style={thick}
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+\IfFileExists{baiust-logo.png}%
+  {\includegraphics[width=3.5cm]{baiust-logo.png}\par}%
+  {\fbox{\parbox[c][3cm][c]{3.5cm}{\centering\small Place BAIUST logo here\\(upload baiust-logo.png)}}\par}
+\vspace{1cm}
+{\LARGE\bfseries Bangladesh Army International University of\\ Science and Technology (BAIUST)\par}
+\vspace{0.4cm}
+{\large Department of Computer Science and Engineering\par}
+\vspace{2.0cm}
+{\Huge\bfseries Project Proposal\par}
+\vspace{1cm}
+{\Large\bfseries Project Title: ML Experiment Tracker\par}
+\vspace{0.3cm}
+{\large\itshape A MariaDB-Based Machine-Learning Experiment and GPU Resource System\par}
+\vspace{1.3cm}
+\begin{tabular}{r@{\hspace{0.5em}}l}
+\textbf{Course Code:} & CSE-314\\
+\textbf{Course Title:} & Database Management System Sessional\\
+\hline
+\textbf{Submitted by} \\
+\hline
+\textbf{Student Name:} & Shihab Ahmad Rafi\\
+\textbf{Student ID:} & 1119076\\
+\textbf{Level / Term:} & 3-1\\
+\textbf{Batch / Section:} & 20th, C\\
+\textbf{Semester:} & Fall - 2026\\
+\hline
+\textbf{Submitted to} \\
+\hline
+\textbf{Instructor Name:} & Md. Yeakob Ali\\
+\textbf{Designation:} & Lecturer, Dept. of CSE, BAIUST\\
+\textbf{Submission date:} & 22.12.2026\\
+\end{tabular}
+\vfill
+\end{titlepage}
+
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+
+% ---------- Template-style sections ----------
+\clearpage
+\section{Introduction}
+
+Machine-learning teams generate experiments, training runs, hyperparameters, metrics, artifacts, dataset versions, model versions, deployments and GPU-usage records. This information is often scattered across notebooks, text logs, spreadsheets and job queues, making it difficult to compare runs, reproduce results and audit changes.
+
+This project proposes ML Experiment Tracker, a database-centered management system implemented in MariaDB. The system preserves the relationships among users, teams, projects, datasets, experiments, runs, models, jobs and GPU nodes. It is also designed to demonstrate constraints, transactions, triggers, views, stored procedures, window functions and query-plan optimization.
+
+The prototype will be built with MariaDB and Python. Python will generate realistic seed data, while SQL will implement the analytical and operational requirements. A minimal Flask or CLI may present the main reports, but the database remains the primary deliverable.
+
+\section{Problem Statement}
+
+\begin{itemize}
+  \item Experiment information is difficult to compare because metric values, parameters and dataset versions are stored separately.
+  \item The source run, dataset version and deployment history of a model are not always traceable.
+  \item GPU capacity is over-allocated when two sessions request the final available GPU concurrently.
+  \item Large metric tables need realistic indexing; small demo tables do not reveal meaningful query-plan differences.
+  \item Changes to important records may not be retained, and deployed model versions may be deleted accidentally.
+  \item Team ownership, users and infrastructure activity are not represented in a consistent relational structure.
+\end{itemize}
+
+The project addresses these problems through a normalized database, explicit constraints, a large seed dataset, transaction-based GPU allocation, audit triggers and a set of optimized reporting queries.
+
+\section{Objectives}
+
+\begin{itemize}
+  \item Identify the system entities, attributes and relationships and draw a complete ER diagram.
+  \item Map the ER model to a relational schema with primary keys, foreign keys and suitable constraints.
+  \item Implement the schema in MariaDB with sample and large-scale seed data.
+  \item Generate 500,000 or more metric records with realistic metric curves.
+  \item Write joins, aggregation queries, subqueries, CTEs and window functions.
+  \item Implement views for frequently used reports, including production models.
+  \item Implement audit triggers and a trigger preventing deletion of deployed model versions.
+  \item Demonstrate GPU contention using \texttt{SELECT ... FOR UPDATE} and transactions.
+  \item Compare \texttt{EXPLAIN} plans and timings before and after adding indexes.
+  \item Provide a reset script that rebuilds the database from zero.
+\end{itemize}
+
+\clearpage
+\section{Scope}
+
+\begin{center}
+\begin{tabular}{|L{7.05cm}|L{7.05cm}|}
+\hline
+\textbf{In scope} & \textbf{Out of scope}\\
+\hline
+Users, roles and team membership & External machine-learning training jobs\\
+\hline
+Projects, datasets and dataset versions & Real physical GPU hardware integration\\
+\hline
+Experiments, runs and hyperparameters & External model registry platforms\\
+\hline
+Metrics, artifacts and run tags & OAuth and email verification\\
+\hline
+Model versions, evaluations and deployments & Production container orchestration\\
+\hline
+GPU nodes, jobs and resource usage & Full enterprise web application\\
+\hline
+Audit log, queries, views and triggers & Cloud billing or accounting system\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{User Roles}
+\begin{center}
+\begin{tabular}{|L{3.0cm}|L{11.2cm}|}
+\hline
+\textbf{Role} & \textbf{What they can do}\\
+\hline
+Administrator & Rebuild and seed the database, inspect audit history and demonstrate infrastructure operations.\\
+\hline
+User & Create projects and runs, inspect metrics and artifacts, submit jobs and view model reports.\\
+\hline
+Team Manager & Review team jobs, GPU utilization and project activity for a selected team.\\
+\hline
+Model Reviewer & Inspect model versions, evaluations and production deployments.\\
+\hline
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Entity Identification}
+
+The database is divided into access, project and data, experiment, model, infrastructure and audit groups.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|L{2.9cm}|L{1.2cm}|L{8.0cm}|L{2.2cm}|}
+\hline
+\textbf{Entity} & \textbf{P. key} & \textbf{Attributes} & \textbf{Entity type}\\
+\hline
+User & id & email, name, password hash, created time & Strong\\
+\hline
+Role & id & name & Strong\\
+\hline
+Team & id & name, created time & Strong\\
+\hline
+Project & id & team id, name, description, creator & Strong\\
+\hline
+Dataset & id & project id, name, task type & Strong\\
+\hline
+Dataset Version & id & dataset id, version number, row count, checksum & Strong\\
+\hline
+Experiment & id & project id, name, objective, status & Strong\\
+\hline
+Run & id & experiment id, user id, dataset version id, job id, status & Strong\\
+\hline
+Hyperparameter & id & run id, name, value & Strong\\
+\hline
+Metric & id & run id, name, value, step, logged time & Strong\\
+\hline
+Artifact & id & run id, path, type, size, checksum & Strong\\
+\hline
+Model & id & project id, name, task type & Strong\\
+\hline
+Model Version & id & model id, run id, version number, stage & Strong\\
+\hline
+Evaluation & id & model version id, dataset version id, metric, value & Strong\\
+\hline
+Deployment & id & model version id, environment, deployer, timestamps & Strong\\
+\hline
+GPU Node & id & hostname, GPU model, GPU count, VRAM, status & Strong\\
+\hline
+Job & id & user id, team id, node id, GPUs, priority, status & Strong\\
+\hline
+Job Resource Usage & id & job id, sampled time, GPU utilization, VRAM, power & Strong\\
+\hline
+Audit Log & id & table name, row id, action, JSON values, actor, time & Strong\\
+\hline
+\end{tabular}
+\end{center}
+
+The remaining entities include the many-to-many junction entities User Role, Team Member, and Run Tag, plus the shared Tag entity. Their primary keys are composed of the primary keys of the related entities.
+
+\clearpage
+\section{Relationships and Cardinality}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|L{2.7cm}|L{3.0cm}|L{2.5cm}|L{6.4cm}|}
+\hline
+\textbf{Relationship} & \textbf{Entities} & \textbf{Cardinality} & \textbf{Business rule}\\
+\hline
+Has role & User--Role & M:N & A user may have several roles, and a role may belong to several users.\\
+\hline
+Belongs to & Team--User & M:N & A user may belong to several teams.\\
+\hline
+Contains & Team--Project & 1:N & A project belongs to one team.\\
+\hline
+Contains & Project--Dataset & 1:N & A project may contain many datasets.\\
+\hline
+Versions & Dataset--Version & 1:N & Every version belongs to one dataset.\\
+\hline
+Runs & Experiment--Run & 1:N & Every run belongs to one experiment.\\
+\hline
+Produces & Run--Metric & 1:N & A run may produce many metric rows.\\
+\hline
+Tags & Run--Tag & M:N & A run may have several tags.\\
+\hline
+Creates & Run--Model Version & 1:N & A model version is created from one run.\\
+\hline
+Evaluates & Model Version--Evaluation & 1:N & A version may have several evaluations.\\
+\hline
+Deploys & Model Version--Deployment & 1:N & A version may be deployed to several environments.\\
+\hline
+Executes & Node--Job & 1:N & A node may execute several jobs over time.\\
+\hline
+Samples & Job--Usage & 1:N & A running job may have many resource samples.\\
+\hline
+\end{tabular}
+\end{center}
+
+Special rules include uniqueness of team project names, dataset version numbers, model names within a project, and tag names. Deletion behavior follows the relationship's meaning: audit rows are retained with a nullable actor, while deployed model versions are protected.
+
+\section{ER Diagram}
+
+The following diagrams are based on the supplied ML Tracker ER model. The overview shows the complete schema and principal relationships. The domain pages show the access and audit, project and data, experiment, model, and infrastructure portions of the system with expanded attributes and cardinalities.
+\clearpage
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{mltracker_images/er-overview.png}
+\caption{ML Experiment Tracker — complete ER overview (23 entities and relationships)}
+\label{fig:er-overview}
+\end{figure}
+
+\clearpage
+\section{ER-to-Relational Mapping}
+
+Bold attributes represent primary keys and italic attributes represent foreign keys.
+
+\begin{center}
+\small
+\begin{tabular}{|L{3.8cm}|L{5.1cm}|L{5.1cm}|}
+\hline
+\textbf{Mapping rule} & \textbf{Applied to} & \textbf{Result}\\
+\hline
+Strong entity to table & Users, teams, projects, datasets, runs and models & One table per entity\\
+\hline
+M:N to junction table & Users--roles, teams--users, runs--tags & Composite primary keys\\
+\hline
+1:N to foreign key & Project--dataset, experiment--run, run--metric & FK on the N side\\
+\hline
+Optional relationship & Job--GPU node & Nullable node id for queued jobs\\
+\hline
+Unique natural key & Email, role name, team name and dataset version & Unique constraints\\
+\hline
+Key-value attribute set & Hyperparameters & Separate rows rather than fixed parameter columns\\
+\hline
+Derived value & GPU allocated capacity & Computed from running jobs\\
+\hline
+\end{tabular}
+\end{center}
+\clearpage
+
+\subsection*{Relational Schema}
+
+\begin{lstlisting}
+USERS(id, email, name, password_hash, created_at)
+
+ROLES(id, name)
+
+USER_ROLES(user_id, role_id)
+
+TEAMS(id, name, created_at)
+
+TEAM_MEMBERS(team_id, user_id, joined_at)
+
+PROJECTS(id, team_id, name, description, created_by)
+
+DATASETS(id, project_id, name, task_type)
+
+DATASET_VERSIONS(id, dataset_id, version_no, row_count, checksum, created_at)
+
+EXPERIMENTS(id, project_id, name, objective, status)
+
+RUNS(id, experiment_id, user_id, dataset_version_id, job_id, status, git_commit)
+
+HYPERPARAMETERS(id, run_id, name, value)
+
+METRICS(id, run_id, name, value, step, logged_at)
+
+ARTIFACTS(id, run_id, path, type, size_bytes, checksum)
+
+TAGS(id, name)
+
+RUN_TAGS(run_id, tag_id)
+
+MODELS(id, project_id, name, task_type)
+
+MODEL_VERSIONS(id, model_id, run_id, version_no, stage, created_at)
+
+EVALUATIONS(id, model_version_id, dataset_version_id, metric_name, value)
+
+DEPLOYMENTS(id, model_version_id, environment, deployed_by, deployed_at, retired_at)
+
+GPU_NODES(id, hostname, gpu_model, gpu_count, vram_gb, status)
+
+JOBS(id, user_id, team_id, node_id, gpus_requested, priority, status, timestamps)
+
+JOB_RESOURCE_USAGE(id, job_id, sampled_at, gpu_util_pct, vram_used_gb, power_w)
+
+AUDIT_LOG(id, table_name, row_id, action, old_value, new_value, actor_id, at)
+
+\end{lstlisting}
+\clearpage
+
+\section{Data Dictionary}
+
+The following tables carry the most important constraints.
+
+\begin{center}
+\textbf{RUNS}\\[3pt]
+\small
+\begin{tabular}{|L{3.0cm}|L{2.2cm}|L{4.0cm}|L{4.8cm}|}
+\hline
+\textbf{Column} & \textbf{Data type} & \textbf{Constraint} & \textbf{Description}\\
+\hline
+id & BIGINT & PK, AUTO\_INCREMENT & Unique run number\\
+\hline
+experiment\_id & BIGINT & FK, NOT NULL & Owning experiment\\
+\hline
+user\_id & BIGINT & FK, NOT NULL & User who started the run\\
+\hline
+dataset\_version\_id & BIGINT & FK, NOT NULL & Exact dataset version used\\
+\hline
+job\_id & BIGINT & FK, NULL & Linked infrastructure job\\
+\hline
+status & ENUM & NOT NULL & Current run status\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\textbf{METRICS}\\[3pt]
+\small
+\begin{tabular}{|L{3.0cm}|L{2.2cm}|L{4.0cm}|L{4.8cm}|}
+\hline
+\textbf{Column} & \textbf{Data type} & \textbf{Constraint} & \textbf{Description}\\
+\hline
+id & BIGINT & PK, AUTO\_INCREMENT & Unique metric row\\
+\hline
+run\_id & BIGINT & FK, NOT NULL & Owning run\\
+\hline
+name & VARCHAR & NOT NULL & Metric name\\
+\hline
+value & DOUBLE & NOT NULL & Measured value\\
+\hline
+step & BIGINT & NOT NULL & Training or evaluation step\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\textbf{JOBS}\\[3pt]
+\small
+\begin{tabular}{|L{3.0cm}|L{2.2cm}|L{4.0cm}|L{4.8cm}|}
+\hline
+\textbf{Column} & \textbf{Data type} & \textbf{Constraint} & \textbf{Description}\\
+\hline
+id & BIGINT & PK, AUTO\_INCREMENT & Unique job number\\
+\hline
+user\_id & BIGINT & FK, NOT NULL & Job submitter\\
+\hline
+team\_id & BIGINT & FK, NOT NULL & Billing or ownership team\\
+\hline
+node\_id & BIGINT & FK, NULL & Assigned node\\
+\hline
+gpus\_requested & INT & CHECK $>0$ & Requested GPU count\\
+\hline
+status & ENUM & NOT NULL & queued, running, done, failed or cancelled\\
+\hline
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Tools and Technology}
+
+\begin{center}
+\begin{tabular}{|L{4.4cm}|L{9.8cm}|}
+\hline
+\textbf{Purpose} & \textbf{Tool}\\
+\hline
+Database & MariaDB, InnoDB\\
+\hline
+SQL client & DBeaver\\
+\hline
+Programming and seeding & Python 3, Faker and random libraries\\
+\hline
+ER diagram & draw.io\\
+\hline
+Database access & PyMySQL\\
+\hline
+Optional interface & Command-Line Interface (CLI)\\
+\hline
+Charts & Matplotlib\\
+\hline
+Version control & Git and GitHub\\
+\hline
+Performance analysis & MariaDB \texttt{EXPLAIN} and timing measurements\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Timeline}
+
+\begin{itemize}
+  \item Week 1: Requirement gathering, problem statement and scope.
+  \item Week 2: Entity identification, relationships and ER diagram.
+  \item Week 3: ER-to-relational mapping and data dictionary.
+  \item Week 4: Complete DDL and constraint implementation.
+  \item Week 5: Python seed scripts and large metric dataset.
+  \item Week 6: Queries, views, triggers and GPU procedure.
+  \item Week 7: Concurrency and indexing demonstrations.
+  \item Week 8: Testing, report writing and final presentation.
+\end{itemize}
+
+\section{Expected Outcome}
+
+\begin{itemize}
+  \item A complete ER diagram and a 23-table MariaDB schema with keys and constraints.
+  \item Realistic seed data containing more than 500,000 metric rows.
+  \item Advanced SQL queries, views, triggers and a GPU allocation procedure.
+  \item Demonstrated protection against concurrent GPU over-allocation.
+  \item Before-and-after query-plan and timing evidence.
+  \item A repeatable reset and build process and a minimal demonstration interface.
+  \item A final report and live database demonstration.
+\end{itemize}
+
+\section{References}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item A. Silberschatz, H. F. Korth and S. Sudarshan, \textit{Database System Concepts}, 7th ed. McGraw-Hill, 2019.
+  \item MariaDB Foundation, \textit{MariaDB Knowledge Base}, \url{https://mariadb.com/kb/}.
+  \item Python Foundation, \textit{Python Documentation}, \url{https://docs.python.org/3/}.
+\end{itemize}
+
+\end{document}
