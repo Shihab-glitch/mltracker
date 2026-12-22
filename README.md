@@ -169,7 +169,8 @@ mltracker/
 ├── queries/
 │   └── 15–20 showcase SQL queries
 ├── docs/
-│   ├── ER diagrams
+│   ├── ER
+│   ├── LaTeX_Proposal
 │   ├── Normalization notes
 │   └── Report drafts
 ├── scripts/
