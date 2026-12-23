@@ -1,1 +1,6 @@
 rough/
+docs/LaTeX_Proposal/*.aux
+docs/LaTeX_Proposal/*.out
+docs/LaTeX_Proposal/*.toc
+docs/LaTeX_Proposal/*.log
+docs/LaTeX_Proposal/*.gz
