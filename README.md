@@ -196,8 +196,8 @@ The entity-relationship diagrams are available in:
 
 The proposal source and rendered PDF are in:
 
-- [`docs/LaTeX_Proposal/DBMS_Proposal.tex`](docs/LaTeX_Proposal/DBMS_Proposal.tex)
-- [`docs/LaTeX_Proposal/DBMS_Prop_076.pdf`](docs/LaTeX_Proposal/DBMS_Prop_076.pdf)
+- [`docs/LaTeX_Proposal/DBMS_Proposal.tex`](docs/LaTeX_Proposal/DBMS_Proposal_V02.tex)
+- [`docs/LaTeX_Proposal/DBMS_Prop_076.pdf`](docs/LaTeX_Proposal/DBMS_Proposal_V02.pdf)
 
 ## Development Roadmap
 
